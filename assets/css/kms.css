@@ -1,0 +1,660 @@
+/* ==========================================================================
+   NAU Key Management System — Global Design System (kms.css)
+   Extracted verbatim from nau-kms-preview.html (canonical UI source of truth)
+   Module 01 — Project Scaffold. Do not redefine these classes elsewhere.
+   ========================================================================== */
+:root {
+  --nau-blue:#003865;--nau-blue-dark:#002548;--nau-blue-mid:#004f8b;--nau-blue-light:#e8f0f8;
+  --nau-gold:#FFC425;--nau-gold-dark:#e0a800;--nau-gold-light:#fff8e1;
+  --sidebar-bg:#002548;--sidebar-width:262px;--sidebar-collapsed:68px;--topbar-height:64px;
+  --content-bg:#f4f6fa;--card-bg:#ffffff;--border-color:#e2e8f0;
+  --text-primary:#1a2533;--text-secondary:#64748b;--text-muted:#94a3b8;
+  --status-active:#10b981;--status-danger:#ef4444;--status-warning:#f59e0b;--status-info:#3b82f6;--status-purple:#8b5cf6;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 4px 12px rgba(0,0,0,.10);--shadow-lg:0 10px 30px rgba(0,0,0,.12);
+  --shadow-card:0 2px 8px rgba(0,56,101,.07);--transition-base:0.25s ease;--transition-fast:0.15s ease;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:20px;--radius-full:9999px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--content-bg);color:var(--text-primary);line-height:1.6;min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-weight:600;line-height:1.3}
+a{color:var(--nau-blue-mid);text-decoration:none}
+
+/* ── Layout ── */
+.app-wrapper{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-width);min-height:100vh;background:var(--sidebar-bg);display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:1000;transition:width var(--transition-base);overflow:hidden;box-shadow:3px 0 20px rgba(0,0,0,.18)}
+.sidebar.collapsed{width:var(--sidebar-collapsed)}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 18px;height:var(--topbar-height);background:var(--nau-blue-dark);border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0;overflow:hidden}
+.sidebar-brand-logo{width:36px;height:36px;background:var(--nau-gold);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;color:var(--nau-blue-dark);letter-spacing:-.5px;flex-shrink:0}
+.sidebar-brand-text{display:flex;flex-direction:column;overflow:hidden;white-space:nowrap;opacity:1;transition:opacity var(--transition-base)}
+.sidebar.collapsed .sidebar-brand-text{opacity:0;pointer-events:none}
+.sidebar-brand-title{font-size:.72rem;font-weight:700;color:#fff;letter-spacing:.5px;text-transform:uppercase;line-height:1.2}
+.sidebar-brand-sub{font-size:.62rem;color:rgba(255,255,255,.5);margin-top:1px}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.1) transparent}
+.nav-section-label{font-size:.58rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:14px 20px 6px;white-space:nowrap;overflow:hidden;transition:opacity var(--transition-base)}
+.sidebar.collapsed .nav-section-label{opacity:0}
+.nav-item{list-style:none}
+.nav-link{display:flex;align-items:center;gap:12px;padding:10px 18px;color:rgba(255,255,255,.65);cursor:pointer;transition:all var(--transition-fast);border:none;background:none;width:100%;text-align:left;font-size:.875rem;font-family:inherit;position:relative;white-space:nowrap;overflow:hidden}
+.nav-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-link.active{background:rgba(255,196,37,.12);color:var(--nau-gold);border-left:3px solid var(--nau-gold)}
+.nav-link::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--nau-gold);opacity:0;transition:opacity var(--transition-fast)}
+.nav-link:hover::before{opacity:.4}
+.nav-link.active::before{opacity:1}
+.nav-icon{font-size:1.05rem;width:24px;text-align:center;flex-shrink:0;color:rgba(255,255,255,.55);transition:color var(--transition-fast)}
+.nav-link:hover .nav-icon,.nav-link.active .nav-icon{color:inherit}
+.nav-text{font-weight:500;transition:opacity var(--transition-base);flex:1}
+.sidebar.collapsed .nav-text{opacity:0}
+.nav-arrow{font-size:.7rem;transition:transform var(--transition-base),opacity var(--transition-base);color:rgba(255,255,255,.4)}
+.sidebar.collapsed .nav-arrow{opacity:0}
+.nav-link[aria-expanded="true"] .nav-arrow{transform:rotate(90deg)}
+.nav-sub{list-style:none;background:rgba(0,0,0,.15);overflow:hidden;max-height:0;transition:max-height .35s ease}
+.nav-sub.open{max-height:300px}
+.nav-sub .nav-link{padding-left:52px;font-size:.82rem;color:rgba(255,255,255,.5)}
+.nav-sub .nav-link:hover{color:rgba(255,255,255,.85)}
+.nav-sub .nav-link.active{color:var(--nau-gold);background:rgba(255,196,37,.08)}
+.sidebar-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;overflow:hidden}
+.sidebar-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--nau-gold) 0%,var(--nau-gold-dark) 100%);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--nau-blue-dark);flex-shrink:0}
+.sidebar-user-info{overflow:hidden;flex:1;white-space:nowrap;transition:opacity var(--transition-base)}
+.sidebar.collapsed .sidebar-user-info{opacity:0}
+.sidebar-user-name{font-size:.78rem;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-role{font-size:.65rem;color:rgba(255,255,255,.45);text-transform:capitalize}
+
+/* ── Topbar ── */
+.topbar{position:fixed;top:0;left:var(--sidebar-width);right:0;height:var(--topbar-height);background:var(--card-bg);border-bottom:1px solid var(--border-color);display:flex;align-items:center;gap:16px;padding:0 24px;z-index:999;transition:left var(--transition-base);box-shadow:var(--shadow-sm)}
+.sidebar.collapsed~.topbar{left:var(--sidebar-collapsed)}
+.topbar-toggle{background:none;border:none;cursor:pointer;padding:8px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:1.1rem;transition:all var(--transition-fast);display:flex;align-items:center}
+.topbar-toggle:hover{background:var(--nau-blue-light);color:var(--nau-blue)}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text-muted)}
+.crumb.active{color:var(--text-primary);font-weight:600}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topbar-btn{background:none;border:none;cursor:pointer;padding:8px 10px;border-radius:var(--radius-sm);color:var(--text-secondary);font-size:1rem;transition:all var(--transition-fast);position:relative;display:flex;align-items:center}
+.topbar-btn:hover{background:var(--nau-blue-light);color:var(--nau-blue)}
+.notif-badge{position:absolute;top:4px;right:4px;width:16px;height:16px;background:var(--status-danger);color:#fff;font-size:.5rem;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.topbar-user-pill{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:var(--radius-full);cursor:pointer;background:var(--nau-blue-light);border:1px solid rgba(0,56,101,.1);transition:all var(--transition-fast)}
+.topbar-user-pill:hover{background:#dce8f5}
+.topbar-avatar{width:30px;height:30px;border-radius:50%;background:var(--nau-blue);color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.topbar-user-name{font-size:.78rem;font-weight:600;color:var(--nau-blue)}
+
+/* ── Main ── */
+.main-content{margin-left:var(--sidebar-width);margin-top:var(--topbar-height);min-height:calc(100vh - var(--topbar-height));padding:28px;transition:margin-left var(--transition-base)}
+.sidebar.collapsed~.main-content{margin-left:var(--sidebar-collapsed)}
+.page{display:none}.page.active{display:block}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:16px}
+.page-title{font-size:1.5rem;font-weight:700;margin-bottom:2px}
+.page-subtitle{font-size:.85rem;color:var(--text-secondary)}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-bottom:28px}
+.stat-card{background:var(--card-bg);border-radius:var(--radius-lg);padding:22px 24px;box-shadow:var(--shadow-card);border:1px solid var(--border-color);display:flex;align-items:center;gap:18px;transition:all var(--transition-base);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--stat-accent,var(--nau-blue))}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-icon-wrap{width:52px;height:52px;border-radius:var(--radius-md);background:var(--stat-icon-bg,var(--nau-blue-light));display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--stat-accent,var(--nau-blue));flex-shrink:0}
+.stat-value{font-size:1.9rem;font-weight:800;color:var(--text-primary);line-height:1;letter-spacing:-.5px}
+.stat-label{font-size:.78rem;color:var(--text-secondary);margin-top:4px;font-weight:500}
+.stat-delta{font-size:.72rem;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:3px}
+.stat-delta.up{color:var(--status-active)}.stat-delta.neutral{color:var(--text-muted)}.stat-delta.down{color:var(--status-danger)}
+
+/* ── Cards ── */
+.card{background:var(--card-bg);border-radius:var(--radius-lg);border:1px solid var(--border-color);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:0}
+.card-header{padding:18px 22px;border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-title{font-size:.95rem;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:8px}
+.card-title-icon{width:28px;height:28px;border-radius:var(--radius-sm);background:var(--nau-blue-light);display:flex;align-items:center;justify-content:center;color:var(--nau-blue);font-size:.85rem}
+.card-body{padding:22px}
+
+/* ── MODULE: Dashboard / Reports & Analytics — chart container ──────────
+   FEATURE: Key Usage by Building chart
+   BUG FIX: previously a bare <canvas height="220"> with no fixed-height
+   wrapper — Chart.js's aspect-ratio-based sizing let oversized rotated
+   axis labels squeeze the plotted bars into a thin sliver at the top of
+   the card (see the reported screenshot). .chart-scroll-wrap is a fixed-
+   height viewport (matches the previous ~220px card footprint — the
+   overall card/container size is unchanged) that scrolls horizontally
+   ONLY once there are more buildings than comfortably fit; .chart-inner
+   is the (potentially wider-than-the-card) element whose width is set in
+   JS by renderBuildingUsageChart() in assets/js/app.js. */
+.chart-scroll-wrap{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
+.chart-inner{height:220px;position:relative;}
+@media (max-width:640px){
+  .chart-inner{height:200px;} /* matches the mobile stat-card/table density tweaks elsewhere in this file */
+}
+.card-footer{padding:14px 22px;border-top:1px solid var(--border-color);background:#fafbfc}
+
+/* ── Grid helpers ── */
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.col-span-2{grid-column:span 2}
+.col-span-3{grid-column:span 3}
+
+/* ── Table ── */
+.data-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.data-table thead tr{background:var(--nau-blue-light)}
+.data-table th{padding:11px 16px;text-align:left;font-size:.72rem;font-weight:700;color:var(--nau-blue);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+.data-table td{padding:13px 16px;border-bottom:1px solid var(--border-color);vertical-align:middle}
+.data-table tbody tr:hover{background:#f8fafc}
+.data-table tbody tr:last-child td{border-bottom:none}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:var(--radius-full);font-size:.68rem;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.badge-dot::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block}
+.badge-active{background:#dcfce7;color:#15803d}
+.badge-inactive{background:#f1f5f9;color:#64748b}
+.badge-warning{background:#fef3c7;color:#b45309}
+.badge-danger{background:#fee2e2;color:#b91c1c}
+.badge-info,.badge-progress{background:#dbeafe;color:#1d4ed8}
+.badge-purple{background:#ede9fe;color:#6d28d9}
+.badge-draft{background:#f1f5f9;color:#475569}
+.badge-submitted{background:#dbeafe;color:#1e40af}
+.badge-pending{background:#fef3c7;color:#92400e}
+.badge-approved{background:#dcfce7;color:#166534}
+.badge-rejected{background:#fee2e2;color:#991b1b}
+.badge-issued{background:#ede9fe;color:#5b21b6}
+.badge-returned{background:#f0fdf4;color:#166534}
+.badge-lost{background:#fee2e2;color:#991b1b}
+.badge-retired{background:#f1f5f9;color:#64748b}
+.badge-permanent{background:var(--nau-blue-light);color:var(--nau-blue)}
+.badge-temporary{background:#fff8e1;color:#92400e}
+
+/* ── Avatar ── */
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--nau-blue-mid) 0%,var(--nau-blue) 100%);color:#fff;font-size:.72rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;font-size:.62rem}.avatar-lg{width:50px;height:50px;font-size:1rem}
+
+/* ── Progress ── */
+.progress-bar-wrap{width:100%;height:6px;background:var(--border-color);border-radius:var(--radius-full);overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--nau-blue-mid),var(--nau-blue));transition:width .6s ease}
+.fill-gold{background:linear-gradient(90deg,var(--nau-gold-dark),var(--nau-gold))}
+.fill-green{background:linear-gradient(90deg,#059669,#10b981)}
+.fill-red{background:linear-gradient(90deg,#dc2626,#ef4444)}
+
+/* ── Alert ── */
+.alert{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:var(--radius-md);font-size:.85rem;border:1px solid transparent;margin-bottom:20px}
+.alert-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.alert-warning{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.alert-info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.alert-success{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:.84rem;font-weight:600;cursor:pointer;border:1px solid transparent;transition:all var(--transition-fast);white-space:nowrap;font-family:inherit;line-height:1}
+.btn-primary{background:var(--nau-blue);color:#fff;border-color:var(--nau-blue)}.btn-primary:hover{background:var(--nau-blue-dark)}
+.btn-gold{background:var(--nau-gold);color:var(--nau-blue-dark);border-color:var(--nau-gold)}.btn-gold:hover{background:var(--nau-gold-dark)}
+.btn-outline{background:transparent;color:var(--nau-blue);border-color:var(--nau-blue)}.btn-outline:hover{background:var(--nau-blue-light)}
+.btn-ghost{background:transparent;color:var(--text-secondary);border-color:var(--border-color)}.btn-ghost:hover{background:#f1f5f9;color:var(--text-primary)}
+.btn-danger{background:#ef4444;color:#fff;border-color:#ef4444}.btn-danger:hover{background:#dc2626}
+.btn-success{background:#10b981;color:#fff;border-color:#10b981}.btn-success:hover{background:#059669}
+.btn-sm{padding:6px 12px;font-size:.78rem}.btn-icon{padding:8px}
+
+/* ── Form ── */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:.82rem;font-weight:600;color:var(--text-primary);margin-bottom:6px}
+.form-label .required{color:var(--status-danger);margin-left:2px}
+.form-control{width:100%;padding:9px 13px;border:1.5px solid var(--border-color);border-radius:var(--radius-sm);font-size:.875rem;color:var(--text-primary);background:#fff;transition:all var(--transition-fast);font-family:inherit}
+.form-control:focus{outline:none;border-color:var(--nau-blue-mid);box-shadow:0 0 0 3px rgba(0,79,139,.12)}
+select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.form-hint{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+.search-bar{display:flex;align-items:center;background:var(--nau-blue-light);border:1.5px solid transparent;border-radius:var(--radius-full);padding:6px 14px;gap:8px;transition:all var(--transition-fast);flex:1;max-width:320px}
+.gs-result-row:hover,.gs-result-row.gs-active{background:var(--nau-blue-light)}
+.search-bar:focus-within{border-color:var(--nau-blue-mid);background:#fff}
+.search-bar i{color:var(--text-muted);font-size:.9rem}
+.search-bar input{border:none;background:transparent;font-size:.84rem;color:var(--text-primary);flex:1;min-width:0;font-family:inherit;outline:none}
+
+/* ── Activity Feed ── */
+.activity-feed{list-style:none}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border-color)}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--nau-blue);margin-top:6px;flex-shrink:0}
+.activity-dot.gold{background:var(--nau-gold-dark)}.activity-dot.green{background:var(--status-active)}.activity-dot.red{background:var(--status-danger)}.activity-dot.purple{background:var(--status-purple)}
+.activity-text{font-size:.83rem;color:var(--text-primary);line-height:1.5}
+.activity-time{font-size:.72rem;color:var(--text-muted);margin-top:3px}
+
+/* ── Quick Actions ── */
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.quick-action-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 8px;border-radius:var(--radius-md);border:1.5px solid var(--border-color);background:#fff;cursor:pointer;transition:all var(--transition-base);text-align:center;font-family:inherit}
+.quick-action-btn:hover{border-color:var(--nau-blue-mid);background:var(--nau-blue-light);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.quick-action-icon{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1rem;background:var(--nau-blue-light);color:var(--nau-blue)}
+.quick-action-label{font-size:.72rem;font-weight:600;color:var(--text-secondary)}
+
+/* ── Dropdown ── */
+.dropdown{position:relative}
+.dropdown-menu{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--border-color);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);min-width:200px;z-index:2000;overflow:hidden;display:none}
+.dropdown-menu.show{display:block}
+.dropdown-item{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:.84rem;color:var(--text-primary);cursor:pointer;transition:background var(--transition-fast);border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.dropdown-item:hover{background:var(--nau-blue-light);color:var(--nau-blue)}
+.dropdown-divider{height:1px;background:var(--border-color);margin:4px 0}
+.dropdown-header{padding:12px 16px 6px;font-size:.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* ── Module Tabs ── */
+.module-tabs{display:flex;gap:4px;background:var(--nau-blue-light);padding:4px;border-radius:var(--radius-md);margin-bottom:24px;flex-wrap:wrap}
+.module-tab{padding:8px 18px;border-radius:var(--radius-sm);border:none;background:transparent;font-size:.83rem;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:all var(--transition-fast);font-family:inherit}
+.module-tab.active{background:#fff;color:var(--nau-blue);box-shadow:var(--shadow-sm)}
+.module-tab:hover:not(.active){color:var(--nau-blue)}
+
+/* ── Toast ── */
+#toastContainer{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast-msg{min-width:260px;max-width:360px;padding:12px 16px;border-radius:var(--radius-md);font-size:.83rem;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow-lg);pointer-events:auto;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast-success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.toast-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.toast-warning{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+
+/* ── Login ── */
+.login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--nau-blue-dark) 0%,var(--nau-blue) 55%,var(--nau-blue-mid) 100%);padding:20px;position:relative;overflow:hidden}
+.login-card{background:rgba(255,255,255,.97);border-radius:var(--radius-xl);padding:48px 44px;width:100%;max-width:440px;box-shadow:0 25px 60px rgba(0,0,0,.25);position:relative;z-index:1}
+.login-logo{display:flex;align-items:center;gap:14px;margin-bottom:32px}
+.login-logo-mark{width:52px;height:52px;background:var(--nau-blue);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;color:var(--nau-gold);letter-spacing:-1px}
+.login-logo-text h1{font-size:1.1rem;color:var(--nau-blue)}.login-logo-text p{font-size:.75rem;color:var(--text-muted)}
+.btn-azure{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 20px;background:var(--nau-blue);color:#fff;border:none;border-radius:var(--radius-sm);font-size:.9rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);font-family:inherit;margin-top:8px}
+.btn-azure:hover{background:var(--nau-blue-dark);transform:translateY(-1px)}
+.login-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text-muted);font-size:.78rem}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--border-color)}
+.role-selector{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.role-card{padding:10px 14px;border-radius:var(--radius-sm);border:2px solid var(--border-color);background:#fff;cursor:pointer;transition:all var(--transition-fast);font-family:inherit;text-align:left}
+.role-card.selected{border-color:var(--nau-blue);background:var(--nau-blue-light)}
+.role-card-title{font-size:.8rem;font-weight:700;color:var(--text-primary)}
+.role-card-sub{font-size:.68rem;color:var(--text-muted);margin-top:2px}
+
+/* ── Workflow Timeline ── */
+.workflow-steps{display:flex;flex-direction:column;gap:0}
+.wf-step{display:flex;gap:16px;position:relative}
+.wf-step:not(:last-child) .wf-line{position:absolute;left:15px;top:32px;width:2px;height:calc(100% - 16px);background:var(--border-color);z-index:0}
+.wf-step.done .wf-line{background:var(--status-active)}
+.wf-step.current .wf-line{background:linear-gradient(180deg,var(--nau-blue),var(--border-color))}
+.wf-dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--border-color);background:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;z-index:1;transition:all var(--transition-base)}
+.wf-step.done .wf-dot{background:var(--status-active);border-color:var(--status-active);color:#fff}
+.wf-step.current .wf-dot{background:var(--nau-blue);border-color:var(--nau-blue);color:#fff;box-shadow:0 0 0 4px rgba(0,56,101,.12)}
+.wf-step.pending .wf-dot{color:var(--text-muted)}
+.wf-content{padding-bottom:20px;flex:1}
+.wf-title{font-size:.85rem;font-weight:700;color:var(--text-primary)}
+.wf-meta{font-size:.75rem;color:var(--text-muted);margin-top:2px}
+.wf-step.pending .wf-title{color:var(--text-muted)}
+
+/* ── Inventory availability bar ── */
+.inv-bar-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.inv-bar-label{font-size:.8rem;color:var(--text-secondary);width:100px;flex-shrink:0}
+.inv-bar-wrap{flex:1;height:8px;background:var(--border-color);border-radius:var(--radius-full);overflow:hidden}
+.inv-bar-fill{height:100%;border-radius:var(--radius-full)}
+.inv-bar-count{font-size:.78rem;font-weight:700;color:var(--text-primary);width:40px;text-align:right;flex-shrink:0}
+
+/* ── Key Card ── */
+.key-card{background:var(--card-bg);border-radius:var(--radius-md);border:1px solid var(--border-color);padding:16px;transition:all var(--transition-base);cursor:pointer}
+.key-card:hover{border-color:var(--nau-blue-mid);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.key-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.key-badge-num{font-size:.68rem;font-weight:800;background:var(--nau-blue);color:#fff;padding:3px 8px;border-radius:var(--radius-sm);letter-spacing:.5px}
+.key-card-body .row{display:flex;gap:8px;margin-bottom:4px}
+.key-card-body .lbl{font-size:.7rem;color:var(--text-muted);width:80px;flex-shrink:0}
+.key-card-body .val{font-size:.78rem;font-weight:600;color:var(--text-primary)}
+
+/* ── Approval queue item ── */
+.approval-item{padding:14px 0;border-bottom:1px solid var(--border-color);display:flex;align-items:center;gap:14px}
+.approval-item:last-child{border-bottom:none}
+.approval-meta{flex:1;min-width:0}
+.approval-req-num{font-size:.7rem;font-weight:700;color:var(--nau-blue);letter-spacing:.3px}
+.approval-desc{font-size:.84rem;font-weight:600;color:var(--text-primary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.approval-sub{font-size:.72rem;color:var(--text-muted);margin-top:2px}
+.approval-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ── Report Card ── */
+.report-card{background:var(--card-bg);border-radius:var(--radius-md);border:1px solid var(--border-color);padding:20px;display:flex;align-items:center;gap:16px;transition:all var(--transition-base);cursor:pointer}
+.report-card:hover{border-color:var(--nau-blue-mid);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.report-icon{width:44px;height:44px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+
+/* ── Audit table ── */
+.audit-action{font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:var(--radius-sm)}
+.audit-login{background:#dbeafe;color:#1d4ed8}
+.audit-issue{background:#dcfce7;color:#166534}
+.audit-return{background:#ede9fe;color:#6d28d9}
+.audit-approve{background:#d1fae5;color:#065f46}
+.audit-reject{background:#fee2e2;color:#991b1b}
+.audit-create{background:#fef3c7;color:#92400e}
+
+/* ── Empty state ── */
+.empty-state{text-align:center;padding:48px 24px}
+.empty-state-icon{font-size:3rem;color:var(--text-muted);margin-bottom:16px}
+.empty-state-title{font-size:1rem;font-weight:700;color:var(--text-primary);margin-bottom:6px}
+.empty-state-text{font-size:.85rem;color:var(--text-secondary);margin-bottom:20px}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .grid-3{grid-template-columns:1fr 1fr}
+  .grid-2-1{grid-template-columns:1fr}
+  .col-span-2,.col-span-3{grid-column:span 1}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .main-content{padding:16px}
+  .quick-actions{grid-template-columns:repeat(3,1fr)}
+}
+
+/* ── Scrollbar ── */
+.sidebar-nav::-webkit-scrollbar{width:4px}
+.sidebar-nav::-webkit-scrollbar-track{background:transparent}
+.sidebar-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:2px}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MODULE: Global Shell / Layout
+   FEATURE: Mobile & Tablet Responsive Enhancement (full-app pass)
+   ──────────────────────────────────────────────────────────────────────
+   This section is intentionally GLOBAL rather than per-page: every page
+   shares the same shell (partials/head.php, sidebar.php, topbar.php,
+   footer.php) and the same component classes (.card, .data-table, .btn,
+   .stats-grid, .grid-2/.grid-3/.grid-2-1, [id$="Modal"], .form-control,
+   .dropdown-menu, .page-header, .card-header, etc.) — improving those
+   classes here cascades the fix to Dashboard, Rooms, Inventory, Key
+   Holders, Assignments, Returns, Reports, Settings, Users, Audit,
+   Archive Manager, and Notification History simultaneously, without
+   needing to hand-edit each page's markup.
+
+   BREAKPOINTS used throughout this section (mobile-first thinking, but
+   the base styles above remain the desktop-first defaults already in
+   this file — these media queries progressively adapt them downward):
+     Desktop:  > 1024px   (unchanged existing behavior)
+     Tablet:   641px – 1024px
+     Mobile:   ≤ 640px
+     Small phone (portrait): ≤ 380px  (a few extra tweaks)
+
+   Existing functionality preserved: the desktop sidebar collapse-to-
+   icon-strip feature (.sidebar.collapsed) is untouched above 1024px.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── SECTION: Off-canvas sidebar (tablet + mobile) ───────────────────────
+   FEATURE: Collapsible / responsive navigation
+   Below 1024px the sidebar becomes a fixed off-canvas drawer, hidden by
+   default (translated fully off-screen) and slid in over a dimmed
+   backdrop when the topbar hamburger (or sidebar's own "X") is tapped —
+   see app.js toggleSidebar()/closeMobileSidebar(). This replaces the
+   desktop icon-strip collapse behavior at these widths (the two are
+   mutually exclusive by breakpoint, so neither JS path fights the other). */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: var(--sidebar-width) !important;   /* always full width when open — no icon-strip mode on touch devices */
+    transform: translateX(-100%);
+    transition: transform var(--transition-base);
+    box-shadow: 6px 0 24px rgba(0,0,0,.28);
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar.collapsed { width: var(--sidebar-width) !important; } /* ignore any stale desktop "collapsed" state at this width */
+
+  /* Topbar and main content always sit at the left edge on tablet/mobile
+     — they never make room for the sidebar, since it now overlays instead
+     of pushing content, matching standard mobile off-canvas nav patterns. */
+  .topbar { left: 0 !important; padding: 0 14px; gap: 10px; }
+  .sidebar.collapsed ~ .topbar,
+  .sidebar.mobile-open ~ .topbar { left: 0 !important; }
+  .main-content { margin-left: 0 !important; padding: 18px; }
+  .sidebar.collapsed ~ .main-content,
+  .sidebar.mobile-open ~ .main-content { margin-left: 0 !important; }
+
+  /* Dimmed backdrop behind the open drawer — tapping it closes the menu
+     (app.js closeMobileSidebar()). Sits above page content, below the
+     drawer itself. */
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 999; /* below .sidebar (1000), above page content */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-base);
+  }
+  .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+
+  /* Mobile-only "X" close button inside the drawer's brand bar. */
+  .sidebar-mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    background: rgba(255,255,255,.08);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 1025px) {
+  /* Desktop: the mobile-only affordances must never render or intercept clicks. */
+  .sidebar-backdrop { display: none; }
+  .sidebar-mobile-close { display: none; }
+}
+
+/* ── SECTION: Topbar internals ────────────────────────────────────────────
+   FEATURE: Responsive header / global search
+   On narrower widths the breadcrumb and the signed-in user's name are
+   dropped first (least essential, recoverable via the user-pill dropdown
+   / page title itself) so the search bar and icon buttons keep working
+   comfortably instead of everything getting squeezed unreadably thin. */
+@media (max-width: 900px) {
+  .topbar-breadcrumb { display: none; }
+  .topbar-search { max-width: none !important; margin: 0 8px !important; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 0 10px; gap: 6px; }
+  .topbar-user-name { display: none; } /* keep the avatar circle, drop the name text to save space */
+  .topbar-right { gap: 2px; }
+  .search-bar input::placeholder { font-size: .78rem; }
+}
+@media (max-width: 420px) {
+  /* Smallest phones: search bar shrinks further so the hamburger + bell +
+     avatar never wrap to a second row. */
+  .search-bar { padding: 5px 10px; }
+}
+
+/* ── SECTION: Stat cards & content grids ─────────────────────────────────
+   FEATURE: Responsive Dashboard / Reports grids
+   (Supplements the pre-existing @media(max-width:900px)/@media(max-width:
+   600px) rules further up this file — those remain in effect; these add
+   a tablet-specific 2-column step so a tablet in portrait doesn't jump
+   straight from 3–4 columns to a single column.) */
+@media (max-width: 1024px) and (min-width: 641px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3, .grid-2-1 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-2-1 { grid-template-columns: 1fr; gap: 14px; }
+  .stat-card { padding: 16px 18px; gap: 14px; }
+}
+
+/* ── SECTION: Cards, page header, card header ─────────────────────────────
+   FEATURE: Consistent alignment / spacing on small screens
+   .page-header and .card-header already use flex-wrap in this file; below
+   this width they instead stack fully (title above, action controls
+   below, full width) so buttons get a full-width touch target instead of
+   an awkwardly narrow wrapped fragment next to a long title. */
+@media (max-width: 640px) {
+  .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .page-header > div:first-child { width: 100%; }
+  .page-header .btn { width: 100%; justify-content: center; }
+
+  .card-header { flex-direction: column; align-items: stretch; padding: 14px 16px; }
+  .card-header .card-title { font-size: .92rem; }
+  .card-header select.form-control,
+  .card-header input.form-control { width: 100%; }
+
+  .card-body, .card-footer { padding: 14px 16px; }
+}
+
+/* ── SECTION: Tables ───────────────────────────────────────────────────────
+   FEATURE: Responsive tables (horizontal scroll)
+   Every list page already wraps its <table class="data-table"> in a
+   `<div style="overflow-x:auto;">` (Rooms, Inventory, Key Holders,
+   Assignments, Returns, Reports, Audit, Users, Archive Manager,
+   Notification History) — the scroll container already exists. What was
+   missing: a sane minimum table width so columns aren't squashed into
+   unreadable slivers, touch-friendly momentum scrolling, and a denser
+   type scale so more of the table is visible before the user needs to
+   scroll at all. */
+@media (max-width: 900px) {
+  .data-table { min-width: 720px; } /* forces horizontal scroll instead of illegible column squashing */
+  div[style*="overflow-x:auto"] {
+    -webkit-overflow-scrolling: touch; /* momentum scrolling on iOS */
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 640px) {
+  .data-table { font-size: .78rem; min-width: 640px; }
+  .data-table th, .data-table td { padding: 9px 12px; }
+}
+
+/* ── SECTION: Modals ───────────────────────────────────────────────────────
+   FEATURE: Responsive modal sizing
+   Every modal in the app follows the same markup convention:
+     <div id="xModal" style="position:fixed;inset:0;...align-items:center;justify-content:center;">
+       <div style="...width:100%;max-width:NNNpx;...">  ← the actual panel
+   The attribute selector [id$="Modal"] (id ENDS WITH "Modal") reaches
+   every one of them — Add/Edit Room, Add/Edit Key, Add/Edit Key Holder,
+   Add/Edit User, Issue/Return/Renew/Lost/Damaged (actionModal), Assignment
+   History, and the shared confirm dialogs — without touching each page's
+   markup individually. The `!important`s are required because the panel's
+   own max-width/padding are set inline (inline styles otherwise win over
+   any non-!important stylesheet rule, including inside a media query). */
+@media (max-width: 640px) {
+  [id$="Modal"] {
+    align-items: flex-start !important; /* anchor near the top so mobile keyboards don't push the panel off-screen */
+    padding: 14px 0 !important;
+    overflow-y: auto;
+  }
+  [id$="Modal"] > div {
+    width: 94vw !important;
+    max-width: 94vw !important;
+    max-height: calc(100vh - 28px) !important;
+    padding: 18px !important;
+    border-radius: var(--radius-md) !important;
+    margin-top: 0 !important;
+  }
+  /* Modal-internal 2-column form grids (Add Room/Add Key/etc. commonly
+     use inline `style="display:flex;gap:8px"` or .grid-2 inside a modal)
+     collapse to a single column so long labels/inputs aren't cramped. */
+  [id$="Modal"] .grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ── SECTION: Forms & inputs ───────────────────────────────────────────────
+   FEATURE: Mobile-friendly forms
+   BUG FIX: iOS Safari automatically zooms the whole page in when a
+   focused input's font-size is under 16px — every .form-control in this
+   app is 14px (.875rem), which triggered that zoom on every form field on
+   an iPhone. Bumping to 16px on touch-sized viewports removes the
+   auto-zoom without changing the desktop type scale at all. */
+@media (max-width: 640px) {
+  .form-control { font-size: 16px; padding: 11px 13px; } /* 16px prevents iOS input auto-zoom */
+  .form-label { font-size: .82rem; }
+  .form-hint { font-size: .74rem; }
+  .grid-2 .form-group, .grid-3 .form-group { margin-bottom: 12px; }
+}
+
+/* ── SECTION: Buttons & touch targets ──────────────────────────────────────
+   FEATURE: Touch-friendly controls
+   Standard touch-target guidance is ~44px. Desktop .btn/.btn-sm/.btn-icon
+   stay as-is (mouse-driven, and already comfortable); below tablet width
+   they grow slightly so a finger can reliably hit them, especially the
+   icon-only row actions (Edit/Archive/Restore/History) inside scrollable
+   tables. */
+@media (max-width: 900px) {
+  .btn { min-height: 40px; padding: 10px 16px; }
+  .btn-icon { min-width: 40px; min-height: 40px; padding: 9px; }
+  .btn-sm { min-height: 34px; }
+  .nav-link { padding: 12px 18px; } /* sidebar items — slightly taller for touch */
+  .dropdown-item { padding: 12px 16px; }
+}
+
+/* ── SECTION: Dropdowns & popovers ─────────────────────────────────────────
+   FEATURE: Optimized dropdowns
+   Notification/user-menu/row-action dropdowns are absolutely positioned
+   relative to their trigger button; near a screen edge on a narrow phone
+   that can overflow off-screen. Constrain width to the viewport instead
+   of a fixed min-width, and let very tall lists (Notifications dropdown)
+   scroll internally rather than overflowing the viewport height. */
+@media (max-width: 480px) {
+  .dropdown-menu {
+    min-width: 0;
+    width: min(92vw, 320px);
+    right: -8px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+
+/* ── SECTION: Filter bars, report cards, pagination ───────────────────────
+   FEATURE: Better filter layouts / responsive report pages
+   Reports' per-report filter bar (#reportFilterBar), the report card grid,
+   and list-page filter rows already use flex-wrap — this just ensures
+   each control gets a sane minimum/consistent width when wrapped instead
+   of shrinking to an unreadable sliver, and that pagination controls
+   don't overflow the card footer. */
+@media (max-width: 640px) {
+  #reportFilterBar > div,
+  #reportFilterBar > label { width: 100%; min-width: 0 !important; }
+  #reportFilterBar select.form-control,
+  #reportFilterBar input.form-control { width: 100%; }
+
+  .report-card { padding: 16px; }
+
+  .card-footer { flex-direction: column; align-items: stretch !important; gap: 10px; }
+  .card-footer > div { display: flex; flex-wrap: wrap; gap: 6px; }
+}
+
+/* ── SECTION: Long text / overflow handling ───────────────────────────────
+   FEATURE: Proper handling of long text
+   Room/key descriptions, notes, and email addresses can be long free-text
+   fields (see Module 02 validation rules) — keep them from breaking card/
+   table layout on narrow screens instead of overflowing horizontally. */
+@media (max-width: 640px) {
+  .data-table td, .card-title, .page-title, .page-subtitle {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+/* ── SECTION: Orientation handling ─────────────────────────────────────────
+   FEATURE: Consistent behavior in portrait and landscape
+   A phone in landscape has limited vertical space — shrink the topbar and
+   modal top-padding a bit further so form fields aren't pushed below the
+   fold under an on-screen keyboard. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .topbar { height: 52px; }
+  [id$="Modal"] { padding: 6px 0 !important; }
+  [id$="Modal"] > div { max-height: calc(100vh - 12px) !important; }
+}
+
+/* ── SECTION: Login / Unauthorized / Continue-Without-Access pages ───────
+   FEATURE: Responsive login screens
+   These public pages sit outside the sidebar/topbar shell (login.php,
+   pages/unauthorized.php, pages/continue-without-access.php) and use
+   .login-wrapper/.login-card, so they need their own small adjustment:
+   the card's generous desktop padding (48px 44px) leaves very little
+   usable width once combined with the wrapper's own padding on a narrow
+   phone screen. */
+@media (max-width: 480px) {
+  .login-wrapper { padding: 12px; }
+  .login-card { padding: 32px 22px; border-radius: var(--radius-lg); }
+  .login-logo { gap: 10px; margin-bottom: 24px; }
+  .login-logo-mark { width: 44px; height: 44px; font-size: 1rem; }
+}
+
+/* ── SECTION: Settings page tabs ───────────────────────────────────────────
+   FEATURE: Mobile-friendly Settings navigation
+   Settings' own tab strip (.module-tabs, also reused by Archive Manager)
+   scrolls horizontally instead of wrapping into a cramped multi-row stack
+   of small tap targets. */
+@media (max-width: 640px) {
+  .module-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .module-tab { flex-shrink: 0; white-space: nowrap; }
+}
+
+/* ── SECTION: Loading indicators ──────────────────────────────────────────
+   FEATURE: Improved loading indicators (touch devices)
+   Loading/empty-state text used across list pages ("Loading…", "No
+   records match these filters", etc.) gets a bit more breathing room on
+   narrow screens so it doesn't feel cramped inside a half-width card. */
+@media (max-width: 480px) {
+  .empty-state { padding: 28px 12px; }
+}

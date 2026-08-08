@@ -1,0 +1,62 @@
+Options -Indexes
+RewriteEngine On
+
+# Redirect to HTTPS (production)
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Security headers
+Header always set X-Frame-Options "DENY"
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+# NOTE: script-src keeps 'unsafe-inline' rather than a nonce-based policy —
+# every page in this application relies on inline <script> blocks and
+# inline onclick="..." handlers throughout (the established pattern across
+# every module's pages), and neither a per-request nonce generator nor a
+# page-by-page migration to external JS/addEventListener exists yet.
+# Adopting a strict nonce policy today would break every page's JavaScript
+# outright.
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none';"
+
+# Remove server fingerprinting
+Header unset Server
+Header unset X-Powered-By
+ServerSignature Off
+
+# Block direct access to sensitive directories and files
+RewriteRule ^(app|uploads|vendor)/ - [F,L]
+RewriteRule ^composer\.(json|lock)$ - [F,L]
+RewriteRule (^|/)\.git(/|$) - [F,L]
+
+# Block PHP execution inside the uploads directory (belt-and-suspenders
+# alongside uploads/.htaccess's own blanket deny-all)
+<Directory "uploads">
+    <FilesMatch "\.ph(p[3457]?|t|tml)$">
+        Order allow,deny
+        Deny from all
+    </FilesMatch>
+</Directory>
+
+# PHP settings (production) — APP_DEBUG in app/Config/config.php is the
+# authoritative on/off switch used throughout this codebase's own error
+# messages; this is an extra belt-and-suspenders default.
+php_flag display_errors off
+php_value expose_php off
+
+# Route all requests through index.php (except real files/dirs)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+
+# Deny access to .env and hidden files
+<FilesMatch "^\.">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
+<FilesMatch "\.env">
+  Order allow,deny
+  Deny from all
+</FilesMatch>
