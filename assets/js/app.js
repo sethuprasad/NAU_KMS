@@ -100,6 +100,74 @@ function debounceRecalcChartWidths(recalcFn) {
   _chartResizeDebounce = setTimeout(recalcFn, 200);
 }
 
+// ── SHARED DASHBOARD CARD PAGINATION (Change 2) ─────────────────────────
+// Every list-based dashboard card (Due Today, Overdue, Recent Activity,
+// Pending Requests, Expiring Access, and any future one) renders through
+// this single helper so the "6 records per page, Prev/Next + page dots"
+// behavior and styling stays identical everywhere rather than each card
+// re-implementing its own pagination.
+//
+// Usage: renderPaginatedCard('containerId', itemsArray, itemHtmlFn, opts)
+//   opts.perPage    (default 6)
+//   opts.emptyText  message shown when itemsArray is empty
+//   opts.wrapTag    set to 'li' when the container element is a <ul> (e.g.
+//                   the Recent Activity feed), so the pagination controls
+//                   (and empty-state message) are valid children of it —
+//                   a bare <div> is invalid markup inside <ul>.
+window._dashPagination = window._dashPagination || {};
+
+function renderPaginatedCard(containerId, items, renderItemFn, opts = {}) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const perPage = opts.perPage || 6;
+  const emptyText = opts.emptyText || 'No records found.';
+  const store = window._dashPagination;
+  store[containerId] = store[containerId] || { page: 0 };
+  const state = store[containerId];
+
+  // Stash everything needed to re-render on a page click.
+  state.items = items || [];
+  state.render = renderItemFn;
+  state.opts = opts;
+
+  if (!state.items.length) {
+    const empty = `<div class="empty-state"><div class="empty-state-text">${emptyText}</div></div>`;
+    container.innerHTML = opts.wrapTag === 'li' ? `<li class="dash-pagination-li">${empty}</li>` : empty;
+    return;
+  }
+
+  const pages = Math.max(1, Math.ceil(state.items.length / perPage));
+  if (state.page >= pages) state.page = pages - 1;
+  if (state.page < 0) state.page = 0;
+
+  const start = state.page * perPage;
+  const listHtml = state.items.slice(start, start + perPage).map(renderItemFn).join('');
+
+  let controlsHtml = '';
+  if (pages > 1) {
+    const dots = Array.from({ length: pages }, (_, i) =>
+      `<button type="button" class="dash-page-dot${i === state.page ? ' active' : ''}" onclick="_dashGoToPage('${containerId}', ${i})" aria-label="Page ${i + 1}"></button>`
+    ).join('');
+    const controls = `
+      <div class="dash-pagination">
+        <button type="button" class="dash-page-arrow" onclick="_dashGoToPage('${containerId}', ${state.page - 1})" ${state.page === 0 ? 'disabled' : ''} aria-label="Previous page"><i class="bi bi-chevron-left"></i></button>
+        <div class="dash-page-dots">${dots}</div>
+        <button type="button" class="dash-page-arrow" onclick="_dashGoToPage('${containerId}', ${state.page + 1})" ${state.page === pages - 1 ? 'disabled' : ''} aria-label="Next page"><i class="bi bi-chevron-right"></i></button>
+      </div>`;
+    controlsHtml = opts.wrapTag === 'li' ? `<li class="dash-pagination-li">${controls}</li>` : controls;
+  }
+
+  container.innerHTML = listHtml + controlsHtml;
+}
+
+function _dashGoToPage(containerId, page) {
+  const state = window._dashPagination[containerId];
+  if (!state) return;
+  state.page = page;
+  renderPaginatedCard(containerId, state.items, state.render, state.opts);
+}
+
 // ── MOBILE & TABLET RESPONSIVE ENHANCEMENT ──────────────────────────────
 // Shared breakpoint constant so JS and any inline checks agree with the
 // CSS breakpoint used throughout assets/css/kms.css's responsive section

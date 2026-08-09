@@ -96,6 +96,22 @@ $devAuthEnabled = APP_ENV !== 'production';
       Sign in with SSO
     </a>
 
+    <!--
+      Requirement 2: Public Request Portal entry point. Unlike the SSO/
+      dev-auth options above and below, this deliberately does NOT log
+      the person in — it links straight to the unauthenticated public
+      portal (portal/index.php) for employees who only need to request a
+      key or access card, without needing (or being granted) any KMS
+      account.
+    -->
+    <div class="login-divider"><span>or</span></div>
+    <a href="<?= APP_URL ?>/portal/index.php" class="btn btn-outline" style="width:100%;justify-content:center;">
+      <i class="bi bi-send-fill"></i>&nbsp; Request Access (Key or Access Card)
+    </a>
+    <a href="<?= APP_URL ?>/portal/status.php" class="portal-nav-link" style="display:block;text-align:center;margin-top:10px;color:var(--nau-blue);">
+      <i class="bi bi-search"></i> Check an Existing Request's Status
+    </a>
+
     <?php if ($devAuthEnabled): ?>
     <!-- ================================
          DEVELOPMENT ONLY - REMOVE BEFORE PRODUCTION

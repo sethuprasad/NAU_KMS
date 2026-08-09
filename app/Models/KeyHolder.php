@@ -64,6 +64,29 @@ class KeyHolder
         return DB::fetchOne('SELECT * FROM key_holders WHERE id = ?', [$id]);
     }
 
+    /**
+     * Access Card Module / Request Workflow support (additive — not part
+     * of the original Module 00 design): resolve a request's requester to
+     * an existing key_holders row by NAU ID, or create one, so Access
+     * Card grants and reports can share the same Employee/Department
+     * filtering already used for physical keys. Never archives/updates an
+     * existing match — only fills in the identity link.
+     */
+    public static function findOrCreateFromRequester(string $nauId, string $name, ?string $email, ?string $department): string
+    {
+        $existing = self::findByNauId($nauId);
+        if ($existing) {
+            return $existing['id'];
+        }
+        return self::create([
+            'nau_id'         => $nauId,
+            'name'           => $name,
+            'email'          => $email,
+            'department'     => $department,
+            'classification' => 'staff', // reasonable default for portal requesters; adjustable later by an admin
+        ]);
+    }
+
     public static function findByNauId(string $nauId): ?array
     {
         return DB::fetchOne('SELECT * FROM key_holders WHERE nau_id = ?', [$nauId]);

@@ -22,6 +22,10 @@ $nav = [
     ['id' => 'holders',     'icon' => 'bi-person-badge-fill',       'label' => 'Key Holders',         'page' => 'holders',     'roles' => ['system_admin', 'key_admin']],
     ['id' => 'assignments', 'icon' => 'bi-arrow-right-circle-fill', 'label' => 'Assignments',         'page' => 'assignments', 'roles' => ['system_admin', 'key_admin']],
     ['id' => 'returns',     'icon' => 'bi-arrow-return-left',       'label' => 'Returns',             'page' => 'returns',     'roles' => ['system_admin', 'key_admin']],
+    // Access Card Module / Request Workflow (additive — Requirements 1-3).
+    ['id' => 'requests',           'icon' => 'bi-inbox-fill',     'label' => 'Key & Access Requests', 'page' => 'requests',           'roles' => ['system_admin', 'key_admin']],
+    ['id' => 'access-permissions', 'icon' => 'bi-door-open-fill', 'label' => 'Access Permissions',        'page' => 'access-permissions', 'roles' => ['system_admin', 'key_admin']],
+    ['id' => 'my-approvals',       'icon' => 'bi-person-check-fill', 'label' => 'My Approvals',           'page' => 'my-approvals',       'roles' => ['supervisor']],
     ['id' => 'reports',     'icon' => 'bi-bar-chart-line-fill',     'label' => 'Reports & Analytics', 'page' => 'reports',     'roles' => ['system_admin', 'key_admin']],
     // Module 04 §6/§8: Audit Trail is System Admin only — Key Admin gets
     // the other reports but not this one. Kept out of $nav (which every

@@ -34,6 +34,17 @@ $reports = [
 if ($isSysAdmin) {
     $reports[] = ['key' => 'audit', 'title' => 'Audit Trail Report', 'desc' => 'Complete action log across the whole system.', 'icon' => 'bi-shield-check', 'color' => '#ef4444', 'bg' => '#fee2e2', 'endpoint' => 'audit', 'preset' => []];
 }
+
+// Access Card Module (Requirement 1 §5) — additive report cards.
+$reports[] = ['key' => 'access-pending',       'title' => 'Pending Access Requests',        'desc' => 'Key/access requests not yet finalized.',            'icon' => 'bi-inbox-fill',           'color' => '#f59e0b', 'bg' => '#fef3c7', 'endpoint' => 'access-pending',       'preset' => []];
+$reports[] = ['key' => 'access-approved',      'title' => 'Approved Requests',               'desc' => 'Requests fully approved and completed.',             'icon' => 'bi-check-circle-fill',    'color' => '#10b981', 'bg' => '#dcfce7', 'endpoint' => 'access-approved',      'preset' => []];
+$reports[] = ['key' => 'access-rejected',      'title' => 'Rejected Requests',               'desc' => 'Requests rejected by a supervisor or administrator.', 'icon' => 'bi-x-circle-fill',       'color' => '#ef4444', 'bg' => '#fee2e2', 'endpoint' => 'access-rejected',      'preset' => []];
+$reports[] = ['key' => 'access-active',        'title' => 'Active Access Permissions',      'desc' => 'Currently granted building/room access.',            'icon' => 'bi-door-open-fill',       'color' => '#3b82f6', 'bg' => '#dbeafe', 'endpoint' => 'access-active',        'preset' => []];
+$reports[] = ['key' => 'access-expiring',      'title' => 'Temporary Access Expiring Soon', 'desc' => 'Temporary access ending within 14 days.',            'icon' => 'bi-hourglass-split',      'color' => '#f59e0b', 'bg' => '#fef3c7', 'endpoint' => 'access-expiring',      'preset' => []];
+$reports[] = ['key' => 'access-by-department', 'title' => 'Access by Department',           'desc' => 'Active permission counts grouped by department.',   'icon' => 'bi-diagram-3-fill',       'color' => '#8b5cf6', 'bg' => '#ede9fe', 'endpoint' => 'access-by-department', 'preset' => []];
+$reports[] = ['key' => 'access-by-building',   'title' => 'Access by Building',              'desc' => 'Active permission counts grouped by building.',      'icon' => 'bi-building',             'color' => '#003865', 'bg' => '#e8f0f8', 'endpoint' => 'access-by-building',   'preset' => []];
+$reports[] = ['key' => 'access-by-room',       'title' => 'Access by Room',                  'desc' => 'Every active permission with its room/area.',        'icon' => 'bi-door-closed-fill',     'color' => '#0891b2', 'bg' => '#cffafe', 'endpoint' => 'access-by-room',       'preset' => []];
+$reports[] = ['key' => 'access-user-activity', 'title' => 'Requester Activity',             'desc' => 'All requests grouped by requester.',                 'icon' => 'bi-person-lines-fill',    'color' => '#64748b', 'bg' => '#f1f5f9', 'endpoint' => 'access-user-activity', 'preset' => []];
 ?>
 
 <main class="main-content">
@@ -116,6 +127,16 @@ const REPORT_FILTERS = {
   'history': ['status', 'assignment_type', 'date_range'],
   'monthly': ['months'],
   'audit': ['module', 'action', 'date_range'],
+  // Access Card Module (Requirement 1 §5) — additive.
+  'access-pending': ['date_range'],
+  'access-approved': ['date_range'],
+  'access-rejected': ['date_range'],
+  'access-active': [],
+  'access-expiring': [],
+  'access-by-department': [],
+  'access-by-building': [],
+  'access-by-room': [],
+  'access-user-activity': ['date_range'],
 };
 
 const REPORT_COLUMNS = {
@@ -163,6 +184,34 @@ const REPORT_COLUMNS = {
     { key: 'module', label: 'Module' },
     { key: 'description', label: 'Description' },
   ],
+  // Access Card Module (Requirement 1 §5) — additive.
+  requests: [
+    { key: 'request_number', label: 'Request #' },
+    { key: 'request_type', label: 'Type' },
+    { key: 'status', label: 'Status' },
+    { key: 'requester_name', label: 'Requester' },
+    { key: 'requester_employee_id', label: 'Employee ID' },
+    { key: 'requester_department', label: 'Department' },
+    { key: 'submitted_at', label: 'Submitted' },
+  ],
+  accessPermissions: [
+    { key: 'holder_name', label: 'Holder' },
+    { key: 'holder_employee_id', label: 'Employee ID' },
+    { key: 'holder_department', label: 'Department' },
+    { key: 'building_name', label: 'Building' },
+    { key: 'room_number', label: 'Room/Area' },
+    { key: 'permission_type_name', label: 'Type' },
+    { key: 'end_date', label: 'End Date' },
+    { key: 'status', label: 'Status' },
+  ],
+  accessGroupByDepartment: [
+    { key: 'department', label: 'Department' },
+    { key: 'count', label: 'Active Permissions' },
+  ],
+  accessGroupByBuilding: [
+    { key: 'building', label: 'Building' },
+    { key: 'count', label: 'Active Permissions' },
+  ],
 };
 
 function columnsFor(key, endpoint) {
@@ -171,6 +220,11 @@ function columnsFor(key, endpoint) {
   if (endpoint === 'inventory') return REPORT_COLUMNS.inventory;
   if (endpoint === 'monthly-stats') return REPORT_COLUMNS.monthly;
   if (endpoint === 'audit') return REPORT_COLUMNS.audit;
+  // Access Card Module (Requirement 1 §5) — additive.
+  if (['access-pending', 'access-approved', 'access-rejected', 'access-user-activity'].includes(endpoint)) return REPORT_COLUMNS.requests;
+  if (['access-active', 'access-expiring', 'access-by-room'].includes(endpoint)) return REPORT_COLUMNS.accessPermissions;
+  if (endpoint === 'access-by-department') return REPORT_COLUMNS.accessGroupByDepartment;
+  if (endpoint === 'access-by-building') return REPORT_COLUMNS.accessGroupByBuilding;
   return REPORT_COLUMNS.assignmentsLike;
 }
 

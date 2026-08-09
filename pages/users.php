@@ -39,6 +39,7 @@ require_once __DIR__ . '/../partials/topbar.php';
           <option value="">All Roles</option>
           <option value="system_admin">System Administrator</option>
           <option value="key_admin">Key Administrator</option>
+          <option value="supervisor">Supervisor</option>
         </select>
       </div>
     </div>
@@ -77,6 +78,7 @@ require_once __DIR__ . '/../partials/topbar.php';
       <select class="form-control" id="uRole">
         <option value="key_admin">Key Administrator</option>
         <option value="system_admin">System Administrator</option>
+        <option value="supervisor">Supervisor (Access/Key Request approvals only)</option>
       </select>
     </div>
     <p class="form-hint">The person signs in with University SSO on their next visit; access takes effect immediately.</p>
@@ -118,6 +120,7 @@ async function loadUsers(page = 1) {
       ${statCard('Active', s.active, 'bi-check-circle-fill', '#10b981', '#dcfce7')}
       ${statCard('System Admins', s.system_admins, 'bi-shield-fill', '#8b5cf6', '#ede9fe')}
       ${statCard('Key Admins', s.key_admins, 'bi-key-fill', '#3b82f6', '#dbeafe')}
+      ${statCard('Supervisors', s.supervisors, 'bi-person-check-fill', '#f59e0b', '#fef3c7')}
     `;
     document.getElementById('usersSubtitle').textContent = `${res.meta.total} staff account(s)`;
     document.getElementById('userCount').textContent = `(${res.meta.total})`;
@@ -149,6 +152,7 @@ function rowHtml(u) {
       <select class="form-control" style="width:auto;padding:4px 8px;font-size:.78rem;" onchange="changeRole('${u.id}', this.value)" ${isSelf ? 'disabled title="You cannot change your own role"' : ''}>
         <option value="key_admin" ${u.role === 'key_admin' ? 'selected' : ''}>Key Administrator</option>
         <option value="system_admin" ${u.role === 'system_admin' ? 'selected' : ''}>System Administrator</option>
+        <option value="supervisor" ${u.role === 'supervisor' ? 'selected' : ''}>Supervisor</option>
       </select>
     </td>
     <td><span class="badge ${u.is_active ? 'badge-active' : 'badge-inactive'}">${u.is_active ? 'Active' : 'Inactive'}</span></td>

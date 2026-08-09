@@ -170,6 +170,144 @@ class NotificationLog
                 );
                 break;
 
+            // ── Access Card Module / Public Request Portal workflow events
+            //    (Requirement 1 §"Notifications" / Requirement 3). $referenceId
+            //    is a requests.id for every case below — never a key_assignments.id.
+            case 'request_submitted':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                $notifications[] = self::make(
+                    $request['requester_email'],
+                    "Request Received — {$request['request_number']} — NAU KMS",
+                    self::render('request_submitted', [
+                        'requester_name'  => $request['requester_name'],
+                        'request_number'  => $request['request_number'],
+                        'request_type'    => ucfirst($request['request_type']),
+                        'status_url'      => (defined('APP_URL') ? APP_URL : '') . '/portal/status.php',
+                    ])
+                );
+                break;
+
+            case 'supervisor_approval_needed':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                $baseUrl = (defined('APP_URL') ? APP_URL : '');
+                $notifications[] = self::make(
+                    $request['supervisor_email'],
+                    "Approval Needed — {$request['request_number']} — NAU KMS",
+                    self::render('supervisor_approval_needed', [
+                        'supervisor_name' => $request['supervisor_name'],
+                        'requester_name'  => $request['requester_name'],
+                        'request_number'  => $request['request_number'],
+                        'request_type'    => ucfirst($request['request_type']),
+                        'reason'          => $request['reason'] ?? '',
+                        'approve_url'     => $baseUrl . '/portal/action.php?token=' . ($extraData['token'] ?? ''),
+                    ])
+                );
+                // Requester is CC'd per Requirement 3 Step 2.
+                $notifications[] = self::make(
+                    $request['requester_email'],
+                    "Sent to Your Supervisor for Approval — {$request['request_number']} — NAU KMS",
+                    self::render('request_submitted', [
+                        'requester_name'  => $request['requester_name'],
+                        'request_number'  => $request['request_number'],
+                        'request_type'    => ucfirst($request['request_type']),
+                        'status_url'      => $baseUrl . '/portal/status.php',
+                    ])
+                );
+                break;
+
+            case 'admin_approval_needed':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                foreach (self::getKeyAdmins() as $admin) {
+                    $notifications[] = self::make(
+                        $admin['email'],
+                        "Admin Review Needed — {$request['request_number']} — NAU KMS",
+                        self::render('admin_approval_needed', [
+                            'admin_name'     => $admin['display_name'],
+                            'requester_name' => $request['requester_name'],
+                            'request_number' => $request['request_number'],
+                            'request_type'   => ucfirst($request['request_type']),
+                            'urgency'        => ucfirst($request['urgency']),
+                        ])
+                    );
+                }
+                break;
+
+            case 'request_more_info':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                $notifications[] = self::make(
+                    $request['requester_email'],
+                    "More Information Needed — {$request['request_number']} — NAU KMS",
+                    self::render('request_more_info', [
+                        'requester_name' => $request['requester_name'],
+                        'request_number' => $request['request_number'],
+                        'comments'       => $extraData['comments'] ?? '',
+                    ])
+                );
+                break;
+
+            case 'request_rejected':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                $notifications[] = self::make(
+                    $request['requester_email'],
+                    "Request Not Approved — {$request['request_number']} — NAU KMS",
+                    self::render('request_rejected', [
+                        'requester_name' => $request['requester_name'],
+                        'request_number' => $request['request_number'],
+                        'comments'       => $extraData['comments'] ?? '',
+                    ])
+                );
+                break;
+
+            case 'request_approved':
+                $request = $referenceId ? Request::findById($referenceId) : null;
+                if (!$request) {
+                    break;
+                }
+                $notifications[] = self::make(
+                    $request['requester_email'],
+                    "Request Approved — {$request['request_number']} — NAU KMS",
+                    self::render('request_approved', [
+                        'requester_name'   => $request['requester_name'],
+                        'request_number'   => $request['request_number'],
+                        'pickup_location'  => $extraData['pickup_location']  ?? 'Facilities & Operations Front Desk',
+                        'business_hours'   => $extraData['business_hours']   ?? 'Mon–Fri, 8:00 AM – 5:00 PM',
+                        'contact_person'   => $extraData['contact_person']   ?? '',
+                        'pickup_instructions' => $extraData['pickup_instructions'] ?? 'Bring a valid photo ID.',
+                    ])
+                );
+                break;
+
+            case 'access_expiring_soon':
+                if (empty($extraData['holder_email'])) {
+                    break;
+                }
+                $notifications[] = self::make(
+                    $extraData['holder_email'],
+                    "Access Expiring Soon — NAU KMS",
+                    self::render('access_expiring_soon', [
+                        'holder_name'  => $extraData['holder_name']  ?? '',
+                        'building'     => $extraData['building']     ?? '',
+                        'room'         => $extraData['room']         ?? '',
+                        'end_date'     => $extraData['end_date']     ?? '',
+                    ])
+                );
+                break;
+
             case 'daily_summary':
                 foreach (self::getKeyAdmins() as $admin) {
                     $notifications[] = self::make(

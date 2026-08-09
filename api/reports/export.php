@@ -30,6 +30,16 @@ $validTypes = [
     'buildings'     => 'buildings.php',
     'audit'         => 'audit.php',
     'monthly-stats' => 'monthly-stats.php',
+    // Access Card Module (Requirement 1 §5) — additive.
+    'access-pending'       => 'access-pending.php',
+    'access-approved'      => 'access-approved.php',
+    'access-rejected'      => 'access-rejected.php',
+    'access-active'        => 'access-active.php',
+    'access-expiring'      => 'access-expiring.php',
+    'access-by-department' => 'access-by-department.php',
+    'access-by-building'   => 'access-by-building.php',
+    'access-by-room'       => 'access-by-room.php',
+    'access-user-activity' => 'access-user-activity.php',
 ];
 
 if (!in_array($format, ['pdf', 'xlsx', 'csv'], true)) {

@@ -658,3 +658,46 @@ select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3C
 @media (max-width: 480px) {
   .empty-state { padding: 28px 12px; }
 }
+
+/* ── SECTION: Public Request Portal (Access Card Module / Requirement 2) ──
+   FEATURE: Standalone, unauthenticated pages (/portal/*.php) reuse every
+   existing component class (.card, .form-control, .btn, .badge, .grid-2,
+   .data-table, .alert, .wf-step/.workflow-steps for the status timeline)
+   but sit inside their own wide centered shell instead of the sidebar-
+   dependent .app-wrapper/.main-content layout, since these pages have no
+   sidebar/topbar at all — mirrors .login-wrapper/.login-card, just wider,
+   since a request form has far more fields than the login card. */
+.portal-wrapper{min-height:100vh;background:linear-gradient(135deg,var(--nau-blue-dark) 0%,var(--nau-blue) 55%,var(--nau-blue-mid) 100%);padding:32px 16px;}
+.portal-shell{max-width:880px;margin:0 auto;}
+.portal-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;color:#fff;}
+.portal-brand{display:flex;align-items:center;gap:12px;}
+.portal-brand-mark{background:var(--nau-gold);color:var(--nau-blue-dark);font-weight:800;font-size:.85rem;padding:8px 12px;border-radius:8px;letter-spacing:.5px;}
+.portal-brand-text{font-size:1.05rem;font-weight:700;}
+.portal-nav-link{color:rgba(255,255,255,.85);font-size:.85rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.portal-nav-link:hover{color:#fff;}
+.portal-card{background:rgba(255,255,255,.98);border-radius:var(--radius-xl);padding:36px 40px;box-shadow:0 25px 60px rgba(0,0,0,.25);}
+.portal-step-pill{display:inline-flex;align-items:center;gap:6px;background:var(--nau-blue-light);color:var(--nau-blue);font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:var(--radius-full);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px;}
+.portal-item-card{border:1.5px solid var(--border-color);border-radius:var(--radius-sm);padding:16px;margin-bottom:14px;position:relative;background:#fbfcfe;}
+.portal-item-remove{position:absolute;top:10px;right:10px;background:none;border:none;color:var(--status-danger);cursor:pointer;font-size:1rem;}
+@media (max-width: 640px) {
+  .portal-card{padding:24px 18px;}
+  .portal-topbar{flex-direction:column;gap:10px;align-items:flex-start;}
+}
+
+/* ── SECTION: Dashboard layout & card pagination (Change 1 / Change 2) ───
+   FEATURE: consistent vertical rhythm between dashboard rows, and a single
+   reusable pagination control style shared by every list-based dashboard
+   card via assets/js/app.js's renderPaginatedCard(). */
+.dash-row{margin-bottom:20px}
+.dash-pagination,.dash-pagination-li{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 22px 16px;border-top:1px solid var(--border-color);margin-top:2px;list-style:none}
+.dash-page-arrow{background:#fff;border:1.5px solid var(--border-color);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--nau-blue);font-size:.75rem;transition:all var(--transition-fast);padding:0}
+.dash-page-arrow:hover:not(:disabled){background:var(--nau-blue-light);border-color:var(--nau-blue)}
+.dash-page-arrow:disabled{opacity:.35;cursor:not-allowed}
+.dash-page-dots{display:flex;align-items:center;gap:6px}
+.dash-page-dot{width:7px;height:7px;border-radius:50%;border:none;background:var(--border-color);cursor:pointer;padding:0;transition:all var(--transition-fast)}
+.dash-page-dot:hover{background:var(--nau-blue-mid)}
+.dash-page-dot.active{background:var(--nau-blue);width:18px;border-radius:4px}
+@media (max-width: 640px) {
+  .dash-pagination,.dash-pagination-li{padding:10px 14px 14px;gap:8px}
+  .dash-page-dots{gap:5px}
+}

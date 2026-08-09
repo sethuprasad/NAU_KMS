@@ -11,5 +11,13 @@ if (!Auth::isLoggedIn()) {
     exit;
 }
 
+// Supervisors have no access to the admin Dashboard's underlying APIs
+// (Auth::apiGuard(['system_admin','key_admin']) on those endpoints) — send
+// them straight to their own queue instead (Access Card Module addition).
+if ((Auth::user()['role'] ?? '') === 'supervisor') {
+    header('Location: ' . APP_URL . '/pages/my-approvals.php');
+    exit;
+}
+
 header('Location: ' . APP_URL . '/pages/dashboard.php');
 exit;

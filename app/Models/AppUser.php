@@ -16,7 +16,12 @@ use App\Database\DB;
  */
 class AppUser
 {
-    public const ROLES = ['system_admin', 'key_admin'];
+    // 'supervisor' added by the Access Card Module / Request Workflow
+    // (migration 015 widened the app_users_role_check CHECK constraint to
+    // match). Supervisors can log in to see their own approval queue
+    // (pages/my-approvals.php) but have no access to Inventory, Users, or
+    // Settings — see partials/sidebar.php's role-gated $nav arrays.
+    public const ROLES = ['system_admin', 'key_admin', 'supervisor'];
 
     // ── Reads ────────────────────────────────────────────────────────
 
@@ -84,7 +89,8 @@ class AppUser
                 COUNT(*) FILTER (WHERE is_active)                 AS active,
                 COUNT(*) FILTER (WHERE NOT is_active)              AS inactive,
                 COUNT(*) FILTER (WHERE role = 'system_admin')     AS system_admins,
-                COUNT(*) FILTER (WHERE role = 'key_admin')        AS key_admins
+                COUNT(*) FILTER (WHERE role = 'key_admin')        AS key_admins,
+                COUNT(*) FILTER (WHERE role = 'supervisor')       AS supervisors
              FROM app_users"
         ) ?? [];
     }
